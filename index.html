@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鄭志偉 阿偉 | Cosmic & Metallic Single Page Portfolio</title>
+  <style>
+    :root {
+      --space-deep: #03050c;
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background-color: var(--space-deep);
+      color: var(--text-main);
+      line-height: 1.75;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 真實深空星雲畫布 */
+    #cosmos-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* 細微深空暗角，突顯中央金屬面板層次 */
+    .space-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(2, 4, 12, 0.68) 100%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* 金屬件層光澤顯示框通用樣式 */
+    .metal-frame {
+      position: relative;
+      background:
+        linear-gradient(145deg, rgba(26, 36, 56, 0.78), rgba(11, 17, 34, 0.86));
+      border-radius: 16px;
+      padding: 1.75rem;
+      border: 1px solid rgba(203, 213, 225, 0.36);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.68),
+        inset 0 1px 1px rgba(255, 255, 255, 0.48),
+        inset 0 -2px 6px rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(11px);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* 金屬拉絲漸層邊框 */
+    .metal-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        130deg,
+        rgba(248, 250, 252, 0.7) 0%,
+        rgba(148, 163, 184, 0.22) 30%,
+        rgba(56, 189, 248, 0.48) 55%,
+        rgba(100, 116, 139, 0.25) 80%,
+        rgba(226, 232, 240, 0.6) 100%
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* 金屬光澤斜向掃掠反光 */
+    .metal-frame::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -120%;
+      width: 65%;
+      height: 180%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.08),
+        rgba(226, 232, 240, 0.2),
+        transparent
+      );
+      transform: rotate(22deg);
+      transition: left 0.75s ease;
+      pointer-events: none;
+    }
+
+    .metal-frame:hover {
+      transform: translateY(-4px);
+      border-color: rgba(125, 211, 252, 0.7);
+      box-shadow:
+        0 22px 48px rgba(0, 0, 0, 0.8),
+        0 0 26px rgba(56, 189, 248, 0.2),
+        inset 0 1px 2px rgba(255, 255, 255, 0.68),
+        inset 0 -2px 8px rgba(2, 6, 23, 0.92);
+    }
+
+    .metal-frame:hover::after {
+      left: 140%;
+    }
+
+    /* 導覽列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, rgba(13, 20, 38, 0.88), rgba(7, 11, 24, 0.84));
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc, #e2e8f0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      font-size: 0.94rem;
+    }
+
+    nav a {
+      position: relative;
+      padding: 0.25rem 0;
+      color: var(--text-sub);
+      transition: color 0.25s ease;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));
+      transition: width 0.25s ease;
+    }
+
+    nav a:hover {
+      color: #ffffff;
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    /* 主內容區 */
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    section {
+      margin-top: 3.5rem;
+      scroll-margin-top: 4.75rem;
+    }
+
+    .section-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 1.35rem;
+      padding: 0.35rem 0.9rem;
+      border-left: 4px solid var(--accent-cyan);
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.16), transparent);
+      border-radius: 0 8px 8px 0;
+      color: #f8fafc;
+    }
+
+    /* 1. 個人資訊區塊 */
+    .hero {
+      margin-top: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .avatar-ring {
+      padding: 4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f8fafc, #38bdf8, #64748b, #fbbf24);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.38);
+      flex-shrink: 0;
+      transition: transform 0.35s ease;
+    }
+
+    .hero:hover .avatar-ring {
+      transform: scale(1.04) rotate(2deg);
+    }
+
+    .avatar {
+      display: block;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0f172a;
+    }
+
+    .hero-info h1 {
+      font-size: 1.9rem;
+      margin-bottom: 0.35rem;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-role {
+      color: var(--accent-cyan);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-bio {
+      color: var(--text-sub);
+      margin-bottom: 1.1rem;
+      font-size: 0.96rem;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .btn-link {
+      display: inline-block;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: #f8fafc;
+      background: linear-gradient(180deg, rgba(51, 65, 85, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(203, 213, 225, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .btn-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-cyan);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 16px rgba(56, 189, 248, 0.35);
+    }
+
+    /* 2. 技能展示區 */
+    .skill-item {
+      margin-bottom: 1.2rem;
+    }
+
+    .skill-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .skill-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+      font-size: 0.95rem;
+      gap: 0.75rem;
+      color: #f8fafc;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #fbbf24);
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+      transition: width 0.6s ease;
+    }
+
+    /* 3. 工作／經歷時間軸 */
+    .timeline {
+      position: relative;
+      padding-left: 1.85rem;
+      border-left: 3px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.35rem;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-item:hover {
+      transform: translateX(6px);
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -2.42rem;
+      top: 1.65rem;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #38bdf8 65%, #1d4ed8);
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    }
+
+    .timeline-period {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.03em;
+    }
+
+    .timeline-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: #ffffff;
+    }
+
+    .timeline-desc {
+      color: var(--text-sub);
+      font-size: 0.94rem;
+    }
+
+    /* 4. 專案作品集卡片 */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.35rem;
+    }
+
+    .project-card {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .project-thumb {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      border-bottom: 1px solid rgba(203, 213, 225, 0.28);
+    }
+
+    .project-body {
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .project-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: #ffffff;
+    }
+
+    .project-role {
+      font-size: 0.84rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      margin-bottom: 0.55rem;
+    }
+
+    .project-desc {
+      color: var(--text-sub);
+      font-size: 0.91rem;
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+
+    .project-link {
+      align-self: flex-start;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .project-link:hover {
+      color: #fef08a;
+      transform: translateX(3px);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(7, 11, 24, 0.88);
+    }
+
+    /* 響應式設計（< 600px 改為單欄） */
+    @media (max-width: 820px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      nav ul {
+        gap: 0.75rem;
+        font-size: 0.88rem;
+      }
+
+      .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.45rem 1.1rem;
+      }
+
+      .contact-links {
+        justify-content: center;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-title {
+        font-size: 1.32rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 真實星雲與視差晃動背景 -->
+  <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+  <div class="space-vignette" aria-hidden="true"></div>
+
+  <header>
+    <div class="nav-container">
+      <a href="#about" class="brand">COSMOS × BIOMED & AI</a>
+      <nav aria-label="主選單">
+        <ul>
+          <li><a href="#about">關於我</a></li>
+          <li><a href="#skills">技能</a></li>
+          <li><a href="#timeline">經歷</a></li>
+          <li><a href="#projects">作品集</a></li>
+          <li><a href="#contact">聯絡方式</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 個人資訊區塊 -->
+    <section id="about" class="hero metal-frame">
+      <div class="avatar-ring">
+        <img
+          class="avatar"
+          src="https://placehold.co/256x256/0f172a/38bdf8?text=ASTRO"
+          alt="個人頭像示意圖"
+        />
+      </div>
+      <div class="hero-info">
+        <h1>鄭志偉 阿偉</h1>
+        <p class="hero-role">輔大醫資系大一｜目標：北醫醫工 → 臺大醫工研究所</p>
+        <p class="hero-bio">
+          重感情、務實且具耐力的跨領域學習者，喜愛歷史小說與學習生存技巧。因體恤父母勞動工作的辛勞並重視家庭健康與穩健就業能力，立志結合醫療資訊、生醫工程與 AI 機器人「軟體影像」技術；期許未來投入救災與醫療輔助機器人、止血與再生醫療應用，打造能幫助人們扛壓與守護健康的實用技術。
+        </p>
+        <div id="contact" class="contact-links">
+          <a class="btn-link" href="mailto:wzhentian6@gmail.com">Email：wzhentian6@gmail.com</a>
+          <a class="btn-link" href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="btn-link" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a class="btn-link" href="https://www.threads.net/" target="_blank" rel="noopener noreferrer">Threads</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 技能展示區 -->
+    <section id="skills">
+      <h2 class="section-title">技能展示</h2>
+      <div class="metal-frame">
+        <div class="skill-item">
+          <div class="skill-header">
+            <span>英文表達、英語讀者劇場與國際文獻閱讀（多益金色證書）</span>
+            <span>90%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 90%;"></div>
+          </div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-header">
+            <span>科學研究、社團帶領與班級領導協作（科展特優／自科社社員長／班長）</span>
+            <span>88%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 88%;"></div>
+          </div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-header">
+            <span>跨領域自主學習與數理生物底子（自修普生、普化、工程數學）</span>
+            <span>85%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 85%;"></div>
+          </div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-header">
+            <span>體能耐力與抗壓表現（小鐵人跑步 3 屆前七名／永續創業第一名）</span>
+            <span>85%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 85%;"></div>
+          </div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-header">
+            <span>程式設計、醫療資訊基礎、網頁前端排版與軟體影像探索</span>
+            <span>75%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 75%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 工作／經歷時間軸 -->
+    <section id="timeline">
+      <h2 class="section-title">求學與成長經歷時間軸</h2>
+      <div class="timeline">
+        <article class="timeline-item metal-frame">
+          <div class="timeline-period">國小時期（河堤國小）</div>
+          <h3 class="timeline-title">3 屆小鐵人跑步前七名 × 校內科展特優 × 英語讀者劇場優等</h3>
+          <p class="timeline-desc">
+            於河堤國小參加 3 屆小鐵人跑步皆獲前七名，鍛鍊出體能與耐力；同時拿下校內科展特優與英語讀者劇場優等，從小兼顧科學探究、英語表達與團隊默契。
+          </p>
+        </article>
+
+        <article class="timeline-item metal-frame">
+          <div class="timeline-period">國中時期（金華國中）</div>
+          <h3 class="timeline-title">金華國中時期成績優異</h3>
+          <p class="timeline-desc">
+            在金華國中維持優異學業成績，打下紮實的數理、語文與學習方法基礎，培養面對課業與升學階段的穩定度。
+          </p>
+        </article>
+
+        <article class="timeline-item metal-frame">
+          <div class="timeline-period">高中時期（師大附中）</div>
+          <h3 class="timeline-title">師大附中自科社社員長 × 擔任一學期班長 × 日月光永續創業小組第一名</h3>
+          <p class="timeline-desc">
+            就讀師大附中期間擔任自然科學研究社（自科社）社員長與一學期班長，累積社團帶領、班級溝通與統籌經驗；並於日月光永續創業競賽奪得小組第一名，展現永續企劃與團隊協作能力。
+          </p>
+        </article>
+
+        <article class="timeline-item metal-frame">
+          <div class="timeline-period">大一時期（輔仁大學・目前階段）</div>
+          <h3 class="timeline-title">輔大醫資系就讀 × 跨域自修與多益金色證書</h3>
+          <p class="timeline-desc">
+            就讀輔仁大學醫學資訊與創新應用學系，銜接程式設計、醫學資訊概論與人工應用數學；同時為大二下轉考北醫醫工及未來臺大醫工所做準備，主動自修普通生物學、普通化學與工程數學，並考取多益金色證書。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. 專案作品集展示 -->
+    <section id="projects">
+      <h2 class="section-title">專案與競賽作品集</h2>
+      <div class="projects-grid">
+        <article class="project-card metal-frame">
+          <img
+            class="project-thumb"
+            src="https://placehold.co/600x320/0f172a/38bdf8?text=Science+Fair+%26+ASE"
+            alt="科展特優與日月光永續創業小組第一名預覽圖"
+          />
+          <div class="project-body">
+            <h3 class="project-title">校內科展特優＆日月光永續創業第一名</h3>
+            <p class="project-role">角色分工：研究／企劃成員、成果整理與提案協作</p>
+            <p class="project-desc">
+              國小階段獲得校內科展特優，高中於日月光永續創業競賽拿下小組第一名，結合科學實證、永續議題與團隊分工，累積問題解決與簡報表達實力。
+            </p>
+            <a class="project-link" href="#timeline">查看求學歷程 →</a>
+          </div>
+        </article>
+
+        <article class="project-card metal-frame">
+          <img
+            class="project-thumb"
+            src="https://placehold.co/600x320/0f172a/fbbf24?text=AI+Robot+Vision"
+            alt="救災與醫療輔助機器人軟體影像專題預覽圖"
+          />
+          <div class="project-body">
+            <h3 class="project-title">救災與醫療輔助機器人（軟體影像專題構想）</h3>
+            <p class="project-role">角色分工：專題架構設計與軟體影像切入點規劃</p>
+            <p class="project-desc">
+              結合醫資程式邏輯、工數與生醫工程視角，以「軟體與影像辨識」作為切入起點，規劃救災環境偵測、傷患狀態辨識與智慧醫療輔助機器人應用方向。
+            </p>
+            <a class="project-link" href="#skills">查看相關技能 →</a>
+          </div>
+        </article>
+
+        <article class="project-card metal-frame">
+          <img
+            class="project-thumb"
+            src="https://placehold.co/600x320/0f172a/cbd5e1?text=Single+Page+CV"
+            alt="個人簡歷單頁網站預覽圖"
+          />
+          <div class="project-body">
+            <h3 class="project-title">個人簡歷單頁網站（Single Page Portfolio）</h3>
+            <p class="project-role">角色分工：獨立架構規劃、響應式排版與 Git 版本管理</p>
+            <p class="project-desc">
+              使用 HTML5 與 CSS3 打造支援手機與桌機的個人履歷網頁，實作錨點平滑捲動、卡片懸停動畫，並透過 Git 分支、PR 與 GitHub Pages 完成部署。
+            </p>
+            <a class="project-link" href="#about">回到個人資訊 →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 鄭志偉 阿偉｜河堤國小 → 金華國中 → 師大附中 → 輔大醫資 → 北醫醫工 → 臺大醫工</p>
+  </footer>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("cosmos-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      // 滑動視差與慣性晃動狀態
+      let targetScrollY = window.scrollY || 0;
+      let smoothScrollY = targetScrollY;
+      let scrollVelocity = 0;
+      let lastScrollY = targetScrollY;
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          const current = window.scrollY || 0;
+          scrollVelocity += (current - lastScrollY) * 0.12;
+          lastScrollY = current;
+          targetScrollY = current;
+        },
+        { passive: true }
+      );
+
+      // 離屏星雲雲氣紋理（多層真實星雲光團，兼顧流暢度與層次）
+      const nebulaClouds = [
+        { rx: 0.22, ry: 0.24, r: 0.42, color1: "rgba(56, 189, 248, 0.24)", color2: "rgba(99, 102, 241, 0.08)", depth: 0.14, phase: 0.4 },
+        { rx: 0.78, ry: 0.28, r: 0.48, color1: "rgba(168, 85, 247, 0.22)", color2: "rgba(236, 72, 153, 0.07)", depth: 0.18, phase: 1.7 },
+        { rx: 0.48, ry: 0.58, r: 0.52, color1: "rgba(14, 165, 233, 0.18)", color2: "rgba(139, 92, 246, 0.06)", depth: 0.11, phase: 3.1 },
+        { rx: 0.82, ry: 0.82, r: 0.44, color1: "rgba(251, 191, 36, 0.13)", color2: "rgba(244, 114, 182, 0.05)", depth: 0.22, phase: 4.5 },
+        { rx: 0.18, ry: 0.85, r: 0.45, color1: "rgba(99, 102, 241, 0.20)", color2: "rgba(56, 189, 248, 0.06)", depth: 0.16, phase: 5.4 }
+      ];
+
+      // 建立三層視差星群（遠景細星、中景藍白星、近景亮星）
+      const starCount = Math.min(260, Math.floor((width * height) / 5500));
+      const starColors = ["#ffffff", "#e0f2fe", "#bae6fd", "#fef08a", "#ddd6fe"];
+      const stars = Array.from({ length: starCount }, () => {
+        const layer = Math.random(); // 0~1，越大越靠近鏡頭
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: 0.6 + layer * 1.9,
+          depth: 0.06 + layer * 0.34,
+          swayAmp: 6 + layer * 22,
+          twinkleSpeed: 0.015 + Math.random() * 0.03,
+          phase: Math.random() * Math.PI * 2,
+          color: starColors[Math.floor(Math.random() * starColors.length)]
+        };
+      });
+
+      // 偶發流星
+      let shootingStar = null;
+      function spawnShootingStar() {
+        shootingStar = {
+          x: Math.random() * width * 0.8 + width * 0.1,
+          y: Math.random() * height * 0.35,
+          vx: -(6 + Math.random() * 5),
+          vy: 3 + Math.random() * 2.5,
+          len: 90 + Math.random() * 70,
+          life: 1
+        };
+      }
+
+      window.addEventListener("resize", () => {
+        const oldW = width;
+        const oldH = height;
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        for (const s of stars) {
+          s.x = (s.x / oldW) * width;
+          s.y = (s.y / oldH) * height;
+        }
+      });
+
+      let time = 0;
+      function render() {
+        time += 0.012;
+
+        // 平滑追隨滑動位置 + 速度慣性阻尼晃動
+        smoothScrollY += (targetScrollY - smoothScrollY) * 0.08;
+        scrollVelocity *= 0.92;
+
+        // 深空底色
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+        bgGrad.addColorStop(0, "#03050d");
+        bgGrad.addColorStop(0.5, "#070c1e");
+        bgGrad.addColorStop(1, "#03050c");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 1. 繪製多層星雲（隨頁面滑動產生視差位移與波浪晃動）
+        ctx.globalCompositeOperation = "screen";
+        const maxDim = Math.max(width, height);
+        for (const cloud of nebulaClouds) {
+          const swayX =
+            Math.sin(smoothScrollY * 0.0032 + cloud.phase + time * 0.6) * 42 +
+            scrollVelocity * cloud.depth * 1.4;
+          const parallaxY =
+            ((smoothScrollY * cloud.depth) % (height * 0.45)) -
+            Math.cos(smoothScrollY * 0.0025 + cloud.phase) * 18;
+
+          const cx = cloud.rx * width + swayX;
+          const cy = cloud.ry * height - parallaxY * 0.45;
+          const radius = cloud.r * maxDim;
+
+          const grad = ctx.createRadialGradient(cx, cy, radius * 0.04, cx, cy, radius);
+          grad.addColorStop(0, cloud.color1);
+          grad.addColorStop(0.55, cloud.color2);
+          grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. 繪製星塵與恆星（隨滑動視差上下移動 + 左右晃動）
+        ctx.globalCompositeOperation = "lighter";
+        for (const s of stars) {
+          const swayX =
+            Math.sin(smoothScrollY * 0.0045 + s.phase + time * 0.8) * s.swayAmp +
+            scrollVelocity * s.depth * 1.8;
+          let drawX = (s.x + swayX) % width;
+          if (drawX < 0) drawX += width;
+
+          let drawY = (s.y - smoothScrollY * s.depth) % height;
+          if (drawY < 0) drawY += height;
+
+          const alpha = 0.45 + 0.55 * Math.sin(time * 2.2 + s.phase);
+          ctx.globalAlpha = Math.max(0.15, Math.min(1, alpha));
+          ctx.fillStyle = s.color;
+
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, s.size, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 較亮近景星加上十字星芒光暈
+          if (s.size > 2.05) {
+            ctx.globalAlpha = alpha * 0.35;
+            ctx.fillRect(drawX - s.size * 2.4, drawY - 0.5, s.size * 4.8, 1);
+            ctx.fillRect(drawX - 0.5, drawY - s.size * 2.4, 1, s.size * 4.8);
+          }
+        }
+
+        // 3. 偶發流星效果
+        if (!shootingStar && Math.random() < 0.004) {
+          spawnShootingStar();
+        }
+        if (shootingStar) {
+          ctx.globalAlpha = shootingStar.life;
+          const tailGrad = ctx.createLinearGradient(
+            shootingStar.x,
+            shootingStar.y,
+            shootingStar.x - shootingStar.vx * 10,
+            shootingStar.y - shootingStar.vy * 10
+          );
+          tailGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+          tailGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+
+          ctx.strokeStyle = tailGrad;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(shootingStar.x, shootingStar.y);
+          ctx.lineTo(
+            shootingStar.x - shootingStar.vx * 10,
+            shootingStar.y - shootingStar.vy * 10
+          );
+          ctx.stroke();
+
+          shootingStar.x += shootingStar.vx;
+          shootingStar.y += shootingStar.vy;
+          shootingStar.life -= 0.022;
+          if (shootingStar.life <= 0) shootingStar = null;
+        }
+
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+        requestAnimationFrame(render);
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
