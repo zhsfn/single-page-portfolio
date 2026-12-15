@@ -544,60 +544,46 @@
     </section>
 
     <!-- 2. 技能展示區 -->
-    <section id="skills">
-      <h2 class="section-title">技能展示</h2>
-      <div class="metal-frame">
-        <div class="skill-item">
-          <div class="skill-header">
-            <span>英文表達、英語讀者劇場與國際文獻閱讀（多益金色證書）</span>
-            <span>90%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: 90%;"></div>
-          </div>
-        </div>
+    <!-- 【A/B 實驗 - 版本 B：標籤雲版】 -->
+<style>
+  .tags-cloud {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+  }
 
-        <div class="skill-item">
-          <div class="skill-header">
-            <span>科學研究、社團帶領與班級領導協作（科展特優／自科社社員長／班長）</span>
-            <span>88%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: 88%;"></div>
-          </div>
-        </div>
+  .skill-tag {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    color: #f8fafc;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
 
-        <div class="skill-item">
-          <div class="skill-header">
-            <span>跨領域自主學習與數理生物底子（自修普生、普化、工程數學）</span>
-            <span>85%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: 85%;"></div>
-          </div>
-        </div>
+  .skill-tag:hover {
+    transform: scale(1.04) translateY(-2px);
+    border-color: #fbbf24;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 18px rgba(56, 189, 248, 0.35);
+  }
+</style>
 
-        <div class="skill-item">
-          <div class="skill-header">
-            <span>體能耐力與抗壓表現（小鐵人跑步 3 屆前七名／永續創業第一名）</span>
-            <span>85%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: 85%;"></div>
-          </div>
-        </div>
-
-        <div class="skill-item">
-          <div class="skill-header">
-            <span>程式設計、醫療資訊基礎、網頁前端排版與軟體影像探索</span>
-            <span>75%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: 75%;"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+<section id="skills">
+  <h2 class="section-title">技能展示</h2>
+  <div class="metal-frame">
+    <div class="tags-cloud">
+      <div class="skill-tag">多益金色證書 × 英語讀者劇場</div>
+      <div class="skill-tag">科展特優 × 自科社社員長 × 班長</div>
+      <div class="skill-tag">自修普生・普化・工程數學</div>
+      <div class="skill-tag">小鐵人跑步 3 屆前七名</div>
+      <div class="skill-tag">日月光永續創業小組第一名</div>
+      <div class="skill-tag">程式設計 × 醫療資訊 × 軟體影像</div>
+    </div>
+  </div>
+</section>
 
     <!-- 3. 工作／經歷時間軸 -->
     <section id="timeline">
